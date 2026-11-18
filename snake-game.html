@@ -199,6 +199,71 @@
       border: 1px solid var(--kbd-border);
       font-family: inherit;
     }
+
+    .help-modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .help-modal.hidden {
+      display: none;
+    }
+
+    .help-card {
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 24px 26px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 12px 40px var(--shadow);
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .help-card h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    .help-card ul {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .help-card li {
+      line-height: 1.55;
+    }
+
+    .help-card li b {
+      color: var(--accent);
+    }
+
+    .help-card button {
+      padding: 10px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--btn-text);
+      font-weight: 600;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    .help-card button:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body>
@@ -228,6 +293,7 @@
   <div class="controls">
     <button id="pause-btn" disabled>暂停</button>
     <button id="restart-btn">重新开始</button>
+    <button id="help-btn" class="secondary">❓ 玩法说明</button>
     <button id="sound-btn" class="secondary">🔊 音效</button>
     <button id="theme-btn" class="secondary">☀️ 白色</button>
   </div>
@@ -235,6 +301,23 @@
   <p class="hint">
     方向键 / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>空格</kbd> 暂停，滑动屏幕也可控制方向
   </p>
+
+  <div id="help-modal" class="help-modal hidden">
+    <div class="help-card">
+      <h2>❓ 玩法说明</h2>
+      <ul>
+        <li><b>目标</b>：操控蛇吃掉食物让身体变长；撞墙或撞到自己则游戏结束。</li>
+        <li><b>移动</b>：方向键 / <b>WASD</b>，或直接在棋盘上滑动。</li>
+        <li><b>暂停</b>：按空格键，或点击「暂停」按钮。</li>
+        <li><b>难度</b>：开始前选择 简单 / 普通 / 困难，难度越高速度越快。</li>
+        <li><b>升级</b>：每吃 5 个食物升 1 级，速度逐渐加快。</li>
+        <li><b>奖励食物</b>：金色 ⭐ 限时出现（6 秒倒计时），吃到 +5 分。</li>
+        <li><b>音效</b>：点「🔊 音效」可开关提示音。</li>
+        <li><b>主题</b>：点「☀️ 白色 / 🌙 深色」切换配色。</li>
+      </ul>
+      <button id="help-close-btn">知道了</button>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -255,6 +338,9 @@
       const startBtn = document.getElementById("start-btn");
       const pauseBtn = document.getElementById("pause-btn");
       const restartBtn = document.getElementById("restart-btn");
+      const helpBtn = document.getElementById("help-btn");
+      const helpModal = document.getElementById("help-modal");
+      const helpCloseBtn = document.getElementById("help-close-btn");
       const soundBtn = document.getElementById("sound-btn");
       const themeBtn = document.getElementById("theme-btn");
       const scoreEl = document.getElementById("score");
@@ -744,6 +830,20 @@
         pause();
       });
       restartBtn.addEventListener("click", startGame);
+      helpBtn.addEventListener("click", () => {
+        // 打开说明时若游戏进行中则先暂停，避免误操作
+        if (running && !paused) pause();
+        helpModal.classList.remove("hidden");
+      });
+      helpCloseBtn.addEventListener("click", () => {
+        helpModal.classList.add("hidden");
+      });
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) helpModal.classList.add("hidden");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") helpModal.classList.add("hidden");
+      });
       soundBtn.addEventListener("click", () => {
         ensureAudio();
         applySound(!soundOn, true);
